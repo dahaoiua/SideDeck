@@ -140,6 +140,22 @@ Swipe, tap the page dots or use the phone's volume keys to move between pages.
 
 </details>
 
+## Without a phone: the panel on a desktop screen
+
+A second monitor can be the desk panel too — no Android phone, no USB, no pairing. `desktop/` holds
+**SideDeck Display**, a small Windows window that shows the same `/panel/` page the phone shows, full screen, borderless,
+on the display you pick:
+
+```bat
+cd desktop\SideDeck.Display
+dotnet build -c Release
+bin\Release\net8.0-windows\SideDeck.Display.exe --display secondary --topmost
+```
+
+It reconnects on its own when the agent is not up yet, hides the pointer while idle, and lives in the tray
+(show/hide, move to another display, always on top, reload). Built separately from the agent so neither one drags the
+other's target framework along. Details, options and troubleshooting: [desktop/README.md](desktop/README.md).
+
 ## Pages & templates
 
 Start with Home, System, AI quotas, Sessions, Music, Planner, Automation or a Control Deck template, then adapt the

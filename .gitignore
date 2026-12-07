@@ -62,3 +62,6 @@ __pycache__/
 
 # SideDeck Display publish output
 desktop/SideDeck.Display/out/
+
+# Agent workspace data
+.workbuddy/

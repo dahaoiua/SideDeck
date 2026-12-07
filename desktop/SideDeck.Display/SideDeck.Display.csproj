@@ -1,9 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- The desktop panel window: shows the phone's panel page (the agent's /panel/ route) full screen on one of this
-       computer's displays, so a second screen is the desk panel instead of an old Android phone.
-       Windows only — it hosts the WebView2 runtime that ships with Windows 10/11. Built separately from the agent so
-       it does not need the .NET 10 SDK the agent asks for. -->
+  <!-- 副屏面板的启动器：不自己画界面，而是把 agent 的 /panel/ 交给本机 Edge/Chrome 的
+       app 模式全屏窗口显示，并负责放哪块屏、重开、置顶和退出（托盘 + 全局热键）。
+       为什么不内嵌 WebView2：那套要么跟副屏的缩放/DPI 打架，要么在窗口管理上重写一遍浏览器，
+       而面板本来就是给手机 WebView 写的，浏览器能原样跑。也省掉一个 150MB 的运行时依赖。 -->
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net8.0-windows</TargetFramework>
@@ -14,19 +14,17 @@
     <RootNamespace>SideDeck.Display</RootNamespace>
     <Product>SideDeck</Product>
     <Company>SideDeck</Company>
-    <Version>0.1.0</Version>
-    <Description>Shows the SideDeck / PhoneBox panel on a desktop display, full screen bottom-docked to that monitor.</Description>
+    <Version>0.2.0</Version>
+    <Description>Shows the SideDeck / PhoneBox panel full screen on a desktop display by driving the local browser.</Description>
     <ApplicationIcon>..\..\agent\PhoneBox.Agent\phonebox.ico</ApplicationIcon>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
-    <!-- SetHighDpiMode() alone is not enough: the runtime config already pins the mode (SystemAware by default) and the
-         call then returns false. A second screen with scaling would get a window smaller than its pixels. -->
-    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <!-- DPI 感知必须写进 manifest，不能只靠 ApplicationHighDpiMode：
+         屏幕矩形在 SetHighDpiMode() 之前就会被读（列屏、打印命令行、解析 display 参数），
+         没有 manifest 时那些早期读取拿到的是虚拟化的 864x1536，传给浏览器的坐标就全错。
+         WFAC010 是 WinForms 分析器在说「用项目属性代替 manifest」，这里正好相反，按住它。 -->
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <NoWarn>$(NoWarn);WFAC010</NoWarn>
   </PropertyGroup>
-
-  <ItemGroup>
-    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4370.26" />
-  </ItemGroup>
 
 </Project>

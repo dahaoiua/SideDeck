@@ -23,8 +23,25 @@ static class Program
             return 0;
         }
 
-        // PerMonitorV2: the panel must use each screen's own pixels, or a 4K second screen would show a blurry upscale
-        if (!Application.SetHighDpiMode(HighDpiMode.PerMonitorV2)) Log.Write("high dpi mode was already set by the runtime config");
+        // PerMonitorV2: 屏幕矩形的单位必须和浏览器窗口坐标一致，否则副屏带缩放就会偏。
+        // 正常情况下 app.manifest 已经设好，这里只是兜底（返回 false 说明确实已经设过了）。
+        if (!Application.SetHighDpiMode(HighDpiMode.PerMonitorV2)) Log.Write("high dpi mode already set (app.manifest)");
+
+        if (opts.PrintCommand)
+        {
+            // 只是把命令行打出来，不启动：调坐标、查 --browser 到底选了什么，都靠它
+            try { WriteToConsole(new BrowserLauncher(opts).DescribeCommand()); return 0; }
+            catch (Exception ex) { WriteToConsole(ex.Message); return 2; }
+        }
+
+        if (opts.CapturePath is { Length: > 0 } capturePath)
+        {
+            // 抓的是「正在显示的那一帧」，所以面板必须先开着
+            var ok = BrowserLauncher.Capture(opts.DebugPort ?? BrowserLauncher.DefaultDebugPort, capturePath, out var error);
+            WriteToConsole(ok ? "captured " + Path.GetFullPath(capturePath) : "capture failed: " + error);
+            return ok ? 0 : 1;
+        }
+
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
 
